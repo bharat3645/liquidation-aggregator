@@ -1,0 +1,22 @@
+National Informatics Centre — e-Auction of Surplus Decommissioned Server Hardware (through GeM)
+
+Office of the Deputy Director (Administration), National Informatics Centre, A-Block, CGO Complex, Lodhi Road, New Delhi - 110003
+
+Online forward auction of surplus decommissioned data-centre hardware on "As is where is, whatever there is" basis. Equipment was decommissioned during the FY 2025-26 consolidation and is surplus to requirement; units were in running condition at the time of de-installation. Buyer to arrange packing and transport.
+
+Reserve Price: Rs. 4,00,000
+EMD: Rs. 40,000
+EMD Submission End Date: 18-07-2026
+e-Auction Date: 22-07-2026
+
+Location: CGO Complex, Lodhi Road, New Delhi, Delhi
+Seller: National Informatics Centre (NIC), Ministry of Electronics & IT
+
+List of items:
+Dell PowerEdge R640 rack servers — 60 nos.
+42U server racks with PDUs — 4 nos.
+Cisco Catalyst 48-port switches — 8 nos.
+
+Inspection: 14-07-2026 to 16-07-2026 (10:30 to 16:00), at the CGO Complex data centre.
+Contact: Shri Anil Mehta, Assistant Director (IT Infrastructure), Tel: 011-24305678, Mobile: 9868012345, Email: anil.mehta@nic.example.in
+Source: https://bidplus.gem.gov.in/showbidDocument/FA-2026-NIC-110003 (fixture modelled on GeM forward-auction notices)

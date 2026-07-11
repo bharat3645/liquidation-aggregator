@@ -1,0 +1,29 @@
+# Preferred / heavy backends. Install after requirements.txt when you want the
+# best accuracy on real government scans and local LLM extraction:
+#   pip install -r requirements-full.txt
+#
+# Each of these is OPTIONAL — the system auto-detects them and upgrades from the
+# fallback engines. Nothing here is required to run.
+
+# --- OCR (Section 6): PaddleOCR + OpenCV preprocessing + table extraction ---
+paddleocr>=2.7
+paddlepaddle>=2.5        # CPU build; use paddlepaddle-gpu for GPU
+opencv-python>=4.8
+img2table>=1.2
+pikepdf>=8.0             # strip copy-protection on public bank PDFs
+langdetect>=1.0.9        # route to the right PaddleOCR language model
+
+# --- Embeddings (Section 9): BGE-m3, multilingual, local, free ---
+sentence-transformers>=2.4
+
+# --- Browser rendering (Section 3.2) for JS/SPA portals (MSTC etc.) ---
+playwright>=1.40
+# after install run:  playwright install chromium
+
+# --- LLM extraction (Section 7): Ollama is called over HTTP, no package needed.
+#     Install Ollama from https://ollama.com and:  ollama pull llama3.1
+#     (optional python client, not required by this project)
+# ollama>=0.1
+
+# --- Anti-bot proxy management (Section 3.3), optional ---
+# curl_cffi>=0.6         # TLS/JA3 fingerprint spoofing for static targets

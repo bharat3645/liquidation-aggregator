@@ -1,0 +1,17 @@
+Punjab National Bank — e-Auction Sale Notice under SARFAESI Act: Seized Vehicle, Gurgaon
+
+E-auction of a movable secured asset (vehicle) seized under the SARFAESI Act, 2002, on "As is where is, as is what is" basis. The vehicle is used, in running condition, single owner; RC transfer to be completed by the purchaser.
+
+Item: Used car — Toyota Innova Crysta 2.4 (2021), white, single owner — 1 no.
+
+Reserve Price: Rs. 2,40,000
+EMD: Rs. 24,000
+Last date for EMD submission: 15-07-2026 up to 17:00
+Auction Date: 20-07-2026 (online, via bank-approved portal)
+
+Location: Sector 14, Gurgaon, Haryana - 122001
+Seller: Punjab National Bank, Circle Sastra Centre, Gurgaon
+
+Inspection: 12-07-2026, 11:00 to 15:00, at the bank's authorised yard, Sector 34, Gurgaon.
+Authorised Officer: Shri R. K. Verma, Chief Manager (Recovery), Tel: 0124-2345678, Mobile: 9811098110, Email: ao.gurgaon@pnb.example.in
+Source: https://ibapi.in/vehicle-auction/pnb-gurgaon-2026-fixture (fixture modelled on IBAPI/bank SARFAESI notices)

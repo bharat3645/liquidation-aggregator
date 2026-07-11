@@ -1,0 +1,21 @@
+# TEMPLATE (disabled: filename starts with "_"). Copy to e.g. cppp.yaml,
+# set enabled: true, and tune the selectors. This is the cheapest/most stable
+# strategy — use it for static HTML or exposed JSON portals (CPPP, some states).
+source_id: example_static
+name: "Example Static HTML Portal"
+tier: national_eproc
+source_type: national_eproc
+fetch_strategy: static_http
+base_url: "https://example.gov.in/tenders"
+rate_limit_rpm: 20
+captcha_type: none
+auth_required: false
+enabled: false
+# CSS selectors that drive the generic parser:
+listing_selector: "table.tenders tr.listing-row"     # each row = one listing
+document_link_selector: "a.download"                  # doc links within a row
+fetch:
+  listing_url: "https://example.gov.in/tenders/disposal"
+  pages: 1                # set >1 to paginate
+  page_param: "page"      # ?page=2, ?page=3, ...
+  pdf_regex: "\\.(pdf|PDF|xls|xlsx)(\\?|$)"

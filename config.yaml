@@ -1,0 +1,125 @@
+# Liquidation & Tender Aggregator — single-machine configuration.
+# Every value here has a sane default in liqagg/config.py; this file overrides them.
+
+app:
+  name: liquidation-aggregator
+  data_dir: ./data
+  documents_dir: ./data/documents
+  db_path: ./data/liqagg.db
+  timezone: Asia/Kolkata
+  currency: INR
+
+server:
+  host: 127.0.0.1
+  port: 8077
+  # Personal/local tool: auth is OFF by default. Turn on + set a token if the
+  # machine is ever reachable from outside (Section 12 of the architecture).
+  require_auth: false
+  auth_token: "change-me-please"
+
+engines:
+  ocr:
+    # auto = use PaddleOCR if installed, else fall back to direct PDF text.
+    engine: auto            # auto | paddleocr | pdfplumber | none
+    languages: [en, hi, mr, ta, te, kn, bn, gu]
+    preprocess: true        # OpenCV deskew/denoise/contrast before OCR
+  llm:
+    # auto = use Ollama if reachable, else deterministic rule-based extractor.
+    engine: auto            # auto | ollama | rules
+    ollama_host: http://127.0.0.1:11434
+    ollama_model: llama3.1  # pull with: ollama pull llama3.1
+    two_pass: true          # extract, then a second validation pass
+    timeout_s: 120
+  embeddings:
+    # auto = use BGE-m3 (sentence-transformers) if installed, else hashing embedder.
+    engine: auto            # auto | bge-m3 | hashing
+    model: BAAI/bge-m3
+    dim: 1024
+
+extraction:
+  auto_approve_threshold: 0.85   # >= goes straight to indexing
+  review_low: 0.5                # [review_low, auto) -> human review queue; < review_low shelved
+  interests:
+    - computational hardware
+    - server
+    - gpu
+    - cpu
+    - precious metals
+    - gold
+    - silver
+    - industrial machinery
+    - transformer
+    - high-value industrial assets
+
+valuation:
+  default_margin_floor: 0.15
+
+alerting:
+  channels: [console]            # console | discord | telegram | email
+  discord_webhook: ""
+  telegram_bot_token: ""
+  telegram_chat_id: ""
+  email:
+    enabled: false
+    smtp_host: ""
+    smtp_port: 587
+    username: ""
+    password: ""
+    to: ""
+  rules:
+    relevance_min: 0.6
+    margin_min: 0.2
+    deadline_within_days: 30
+    urgent_deadline_days: 3
+
+crawl:
+  default_rate_limit_rpm: 20
+  respect_robots: true
+  user_agents:
+    - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+  proxies: []                    # e.g. ["http://user:pass@host:port"]; rotated per request
+
+discovery:
+  run_interval_hours: 24
+  seeds:
+    # Directory/aggregator pages the discovery engine diffs against `sources`.
+    # These are public directory pages; add/remove freely.
+    - name: eprocure-state-directory
+      url: "https://eprocure.gov.in/eprocure/app"
+      kind: state_directory
+    - name: ibapi-bank-directory
+      url: "https://ibapi.in"
+      kind: bank_directory
+  vendor_signatures:
+    nextenders: [nextenders, nicgep]
+    tenderwizard: [tenderwizard]
+    antares: [antaressystems, eproc]
+    auctiontiger: [auctiontiger]
+
+health:
+  baseline_window_days: 14
+  degrade_ratio: 0.4             # alert if daily count < 40% of rolling baseline
+
+# ---------------------------------------------------------------------------
+# City-focused operation. Scope any run to a region:
+#   python manage.py run-once --region delhi
+#   python manage.py top-deals --region delhi --pdf
+# A region is a set of cities (+ optionally states). --city X works too and
+# builds an ad-hoc single-city region if X isn't part of a configured one.
+# ---------------------------------------------------------------------------
+regions:
+  delhi:
+    name: "Delhi NCR"
+    states: [Delhi]
+    cities: [Delhi, New Delhi, Noida, Greater Noida, Gurugram, Gurgaon,
+             Ghaziabad, Faridabad]
+  mumbai:
+    name: "Mumbai MMR"
+    states: []
+    cities: [Mumbai, Navi Mumbai, Thane, Kalyan, Panvel]
+
+# What "deeper, not wider" means when a run is region-scoped:
+region_mode:
+  pages_multiplier: 3        # paginated fetch strategies crawl 3x more pages
+  items_cap: 24              # extraction keeps up to 24 item rows per notice (vs 12)
+  shelve_out_of_region: true # non-region listings stored but shelved + flagged

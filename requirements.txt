@@ -1,0 +1,24 @@
+# Core dependencies — light, and enough to run the FULL pipeline end-to-end
+# (with fallback engines). Install with:  pip install -r requirements.txt
+#
+# The core intentionally avoids heavy/optional backends so the system runs on
+# any machine immediately. Add the preferred backends via requirements-full.txt.
+
+numpy>=1.24
+PyYAML>=6.0
+requests>=2.28
+python-dateutil>=2.8
+
+# Document handling (fallback OCR = direct PDF text extraction)
+pypdf>=4.0
+pdfplumber>=0.10
+
+# HTML parsing for static adapters
+beautifulsoup4>=4.11
+lxml>=4.9
+
+# Fuzzy entity resolution (has a difflib fallback if absent)
+rapidfuzz>=3.0
+
+# Deal-sheet PDF export
+reportlab>=4.0

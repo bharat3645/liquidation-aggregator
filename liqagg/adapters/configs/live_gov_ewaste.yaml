@@ -1,0 +1,11 @@
+source_id: live_gov_ewaste
+name: "Government e-waste / IT disposal (real captured notices)"
+tier: national_eproc
+source_type: national_eproc
+fetch_strategy: local_dir
+base_url: "https://cag.gov.in"
+rate_limit_rpm: 30
+captcha_type: none
+enabled: true
+fetch:
+  local_path: live_samples

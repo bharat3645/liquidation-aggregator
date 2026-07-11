@@ -1,0 +1,17 @@
+# TEMPLATE (disabled). For JS/SPA portals (MSTC, several state e-proc systems).
+# Requires Playwright (requirements-full.txt + `playwright install chromium`).
+# Falls back to static_http automatically if Playwright isn't installed.
+source_id: example_spa
+name: "Example JS/SPA Auction Portal"
+tier: national_eproc
+source_type: national_eproc
+fetch_strategy: browser_render
+base_url: "https://auction.example.gov.in"
+rate_limit_rpm: 15
+captcha_type: recaptcha_v2
+enabled: false
+listing_selector: "div.auction-card"
+fetch:
+  listing_url: "https://auction.example.gov.in/live"
+  wait_selector: "div.auction-card"
+  pdf_regex: "\\.(pdf|PDF)(\\?|$)"

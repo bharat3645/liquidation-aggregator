@@ -1,0 +1,43 @@
+# MSTC — Delhi NCR lots (scrap / vehicles / e-waste / plant & machinery).
+# Status: ENABLED — LIVE, tuned against the real portal on 2026-07-11.
+#
+# What was verified live (in-browser, unauthenticated, no captcha):
+#   * The "Current & Forthcoming e-Auctions" page
+#     (mstcindia.co.in/content/Forthcoming_e_Auctions_For_All_regions.aspx)
+#     is a Vue+axios app. Its ONLY data feed is
+#         GET /mstcwebservice/Service.svc/getScrollMsg/<OFFICE>
+#     (WCF REST, plain GET, no captcha, no session). Despite the name it
+#     returns the office's full forthcoming-auction list:
+#         [{MSG, OFFICE, REGION, auction: [{id, text, opening, Closing,
+#           GeneralLots, HazardousWaste, RVSFLots, OFF_NAME, region}]}]
+#     NRO (= MSTC Delhi office) returned 178 forthcoming auctions on
+#     2026-07-11, 35 with "Delhi" in the lot text. Verbatim sample:
+#     live_samples/captured/mstc_nro_getscrollmsg_20260711.json.
+#   * items_path "0.auction": numeric segments index lists (fetcher._dig).
+#   * text is a labelled template so the rule-based extractor can read the
+#     bid-closing date ("Closing date: …" matches its keyword window).
+#   * Rows carry no reserve/EMD/detail URL — the catalogue lives behind the
+#     captcha-gated Event/Auction Search (search.jsp) which is deliberately
+#     NOT crawled (policy: never bypass). Expect ambiguous_price flags;
+#     external_id (MSTC row id) keeps dedup stable across sweeps.
+#   * Non-Delhi NRO rows (NRO covers the whole northern region) are shelved
+#     by the region filter automatically; NCR satellites (Noida, Gurugram…)
+#     stay in scope per liqagg/regions.py.
+source_id: delhi_mstc_region
+name: "MSTC e-auctions — Delhi NCR office feed (live)"
+tier: psu_disposal
+source_type: psu_disposal
+fetch_strategy: api
+base_url: "https://www.mstcindia.co.in"
+rate_limit_rpm: 6
+captcha_type: none          # the getScrollMsg feed; search UI stays captcha-gated and uncrawled
+vendor_platform: mstc_wcf
+region: delhi
+enabled: true
+fetch:
+  endpoint: "https://www.mstcindia.co.in/mstcwebservice/Service.svc/getScrollMsg/NRO"
+  items_path: "0.auction"
+  field_map:
+    external_id: "id"
+    title: "text"
+    text: "{text} | Seller office: {OFF_NAME} | Opening: {opening} | Closing date: {Closing} | General lots: {GeneralLots} | Hazardous waste: {HazardousWaste}"

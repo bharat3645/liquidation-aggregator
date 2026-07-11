@@ -1,0 +1,51 @@
+# IBAPI (ibapi.in) — bank SARFAESI e-auctions, NCT of Delhi.
+# Status: ENABLED — LIVE, tuned against the real portal on 2026-07-11.
+#
+# What was verified live (in-browser, unauthenticated, no captcha, no login):
+#   * ibapi.in is ASP.NET WebForms; the public property search posts to the
+#     WebMethod below and returns the standard double-encoded {"d": "<json>"}
+#     wrapper (items_path: d — the fetcher unwraps it).
+#   * Payload is a key_val array of [key, "'value'"] pairs (values carry
+#     embedded single quotes — that is literally what the portal's own JS
+#     sends). ["State", "'DL'"] alone returned 220 Delhi properties on
+#     2026-07-11. Verbatim 4-row sample:
+#     live_samples/captured/ibapi_button_search_delhi_20260711.json.
+#   * Row fields: Bank Name, Property ID (an <a> tag — hence |striptags),
+#     Branch, Property, Reserve Price (Rs), EMD (Rs), EMD Last Date & Time,
+#     Auction Start/End Date & Time, State, District, City, ROWID.
+#     In the all-listings view the three date fields are null for every row
+#     and reserve is set on ~75/220; EMD on ~214/220. Dates appear only in
+#     the "Notified" (bidding-month) view, which needs a YYYYMM period value
+#     and hung a browser tab when rendered — a dynamic-month query also does
+#     not fit a static config, so this adapter ships the stable State-only
+#     query. Missing reserve/dates are flagged honestly downstream
+#     (ambiguous_price; no deadline urgency).
+#   * The search UI sits behind an "I have read Terms & Conditions" checkbox
+#     (no captcha). The underlying WebMethod is not otherwise gated; review
+#     https://ibapi.in terms if you plan to crawl at higher volume.
+#   * Detail modals (bind_modal_detail WebMethod, prop_id arg) carry dates +
+#     notice PDFs — a future detail-fetch step could enrich rows.
+source_id: delhi_ibapi_sarfaesi
+name: "IBAPI bank e-auctions — NCT of Delhi (live)"
+tier: bank_sarfaesi
+source_type: bank_sarfaesi
+fetch_strategy: api
+base_url: "https://ibapi.in"
+rate_limit_rpm: 6
+captcha_type: none
+vendor_platform: aspnet_webmethod
+region: delhi
+enabled: true
+fetch:
+  endpoint: "https://ibapi.in/Sale_Info_Home.aspx/Button_search_Click"
+  method: post
+  post_json:
+    key_val:
+      - ["State", "'DL'"]
+  headers:
+    Content-Type: "application/json; charset=utf-8"
+  items_path: "d"
+  field_map:
+    external_id: "{Property ID|striptags}"
+    title: "{Property|striptags} property — {Bank Name}, {City}"
+    text: "{Property|striptags} property e-auction (SARFAESI) | Property ID: {Property ID|striptags} | Bank: {Bank Name} | Branch: {Branch} | Reserve Price: Rs.{Reserve Price (Rs)} | EMD: Rs.{EMD (Rs)} | EMD last date: {EMD Last Date & Time} | Auction date: {Auction Start Date & Time} | Location: {City}, {District}, {State}"

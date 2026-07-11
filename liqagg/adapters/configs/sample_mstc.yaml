@@ -1,0 +1,11 @@
+source_id: sample_mstc
+name: "Sample MSTC e-Auction (demo)"
+tier: national_eproc
+source_type: national_eproc
+fetch_strategy: local_dir
+base_url: "file://samples/mstc"
+rate_limit_rpm: 60
+captcha_type: none
+enabled: true
+fetch:
+  local_path: samples/mstc

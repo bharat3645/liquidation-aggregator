@@ -1,0 +1,15 @@
+# TEMPLATE (disabled). For municipal / court sites that just dump PDF notices on
+# a "tenders" page with no structured listing (Section 3.2 / 3.6). The crawler
+# walks links, grabs every matching PDF, and lets OCR + LLM decide relevance.
+source_id: example_municipal
+name: "Example Municipal Corporation — Tenders Page"
+tier: municipal
+source_type: municipal
+fetch_strategy: pdf_directory
+base_url: "https://examplecity.gov.in/tenders.html"
+rate_limit_rpm: 10
+captcha_type: none
+enabled: false
+fetch:
+  listing_url: "https://examplecity.gov.in/tenders.html"
+  pdf_regex: "\\.(pdf|PDF)(\\?|$)"

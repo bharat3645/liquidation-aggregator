@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Flip — Liquidation Arbitrage Desk</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131824; --panel2:#1a2030; --border:#252c3b; --border2:#333c50;
+    --text:#e8edf4; --muted:#8a97ab; --dim:#5f6b80; --accent:#4f8cff; --accent-d:#2f6fe0;
+    --a:#22c55e; --b:#38bdf8; --c:#f59e0b; --d:#fb923c; --f:#6b7280; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-size:13.5px;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:8px;font-size:13px;padding:8px 13px;background:var(--accent-d);color:#fff;font-weight:500}
+  button:hover{background:var(--accent)}
+  button.ghost{background:transparent;border:1px solid var(--border2);color:var(--text)}
+  button.ghost:hover{border-color:var(--accent);color:#fff}
+  button.mini{padding:5px 9px;font-size:12px}
+  input,select{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 9px;font-size:13px;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  header{display:flex;align-items:center;gap:14px;padding:11px 18px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+  .brand{font-weight:600;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+  .brand span{color:var(--accent)}
+  .kpis{display:flex;gap:16px;margin-left:6px}
+  .kpi{display:flex;flex-direction:column;line-height:1.2}
+  .kpi b{font-size:15px}.kpi small{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+  .grow{flex:1}
+  .search{display:flex;gap:7px;flex:1;max-width:440px}
+  nav{display:flex;gap:2px;padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:55px;z-index:29;overflow-x:auto}
+  nav .tab{padding:7px 13px;border-radius:8px;color:var(--muted);white-space:nowrap;font-weight:500}
+  nav .tab:hover{color:var(--text)}
+  nav .tab.active{background:var(--panel2);color:#fff}
+  main{padding:18px;max-width:1500px;margin:0 auto}
+  .filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .filters label{font-size:10.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative;transition:border-color .15s}
+  .card.click{cursor:pointer}.card.click:hover{border-color:var(--accent)}
+  .card h3{margin:0 6px 10px 0;font-size:13.5px;line-height:1.35;font-weight:600;padding-right:44px}
+  .grade{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#04110a}
+  .g-a{background:var(--a)}.g-b{background:var(--b)}.g-c{background:var(--c);color:#241a04}.g-d{background:var(--d);color:#241304}.g-f{background:var(--f);color:#0b0e14}
+  .hero{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+  .hero b{font-size:22px;font-weight:600}.hero .mult{font-size:13px;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;gap:8px;margin:3px 0;font-size:12.5px}
+  .kv .k{color:var(--muted)}
+  .bar{height:4px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:4px}
+  .bar>i{display:block;height:100%;background:var(--accent)}
+  .badges{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 4px}
+  .badge{font-size:10.5px;padding:2px 7px;border-radius:6px;border:1px solid var(--border2);color:var(--muted)}
+  .badge.warn{color:var(--c);border-color:#5a4718}
+  .badge.dup{color:#c99bf5;border-color:#4a2f66}
+  .cardfoot{display:flex;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+  .cbox{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-right:auto}
+  .muted{color:var(--muted)}.dim{color:var(--dim)}
+  .empty{color:var(--muted);text-align:center;padding:64px 0}
+  .loading{color:var(--muted);text-align:center;padding:40px 0}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pos{color:var(--a)}.neg{color:var(--danger)}
+  .drawerbg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(600px,96vw);background:var(--panel);border-left:1px solid var(--border);z-index:41;transform:translateX(100%);transition:transform .2s;overflow-y:auto}
+  .drawer.open{transform:translateX(0)}
+  .dhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel);z-index:2}
+  .dbody{padding:16px 18px}
+  .sec{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 0 8px;font-weight:500}
+  .econ{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .stat small{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:2px}
+  .stat b{font-size:16px;font-weight:600}
+  .brk{font-size:12px}.brk .kv{padding:2px 0;border-bottom:1px dashed var(--border)}
+  .chan{padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;margin-bottom:6px}
+  .chan b{font-size:12.5px}.chan p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11.5px;padding:4px 9px;border-radius:14px;background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+  .ocr{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11.5px;white-space:pre-wrap;max-height:180px;overflow:auto;color:#c3ccdb}
+  .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+  .cmpbar{position:sticky;bottom:0;display:none;gap:10px;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;margin-top:14px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border2);padding:10px 18px;border-radius:10px;z-index:60;display:none}
+  .best{background:rgba(34,197,94,.10)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Flip<span>·</span>desk</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grow"></div>
+  <div class="search">
+    <input id="q" placeholder="Search — 'server racks in Maharashtra under 5 lakh'" style="flex:1"/>
+    <button id="btnSearch">Search</button>
+  </div>
+  <button class="ghost" id="btnRun">Crawl now</button>
+</header>
+<nav id="nav">
+  <div class="tab active" data-tab="opps">Opportunities</div>
+  <div class="tab" data-tab="compare">Compare</div>
+  <div class="tab" data-tab="buyers">Buyers</div>
+  <div class="tab" data-tab="watchlist">Watchlist</div>
+  <div class="tab" data-tab="calendar">Calendar</div>
+  <div class="tab" data-tab="review">Review</div>
+  <div class="tab" data-tab="health">Health</div>
+</nav>
+<main id="content"><div class="loading">Loading…</div></main>
+<div class="drawerbg" id="drawerbg"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const state={tab:"opps",meta:{categories:[],states:[],grades:[],target_net_multiple:3},filters:{},compare:new Set(),searchMode:false};
+
+function esc(s){if(s==null)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+async function getJSON(p){const r=await fetch(p);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
+async function postJSON(p,b){const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});return r.json();}
+function money(n){if(n==null)return"—";const a=Math.abs(n);let s;if(a>=1e7)s=(n/1e7).toFixed(2)+" Cr";else if(a>=1e5)s=(n/1e5).toFixed(2)+" L";else s=Math.round(n).toLocaleString("en-IN");return"₹"+s;}
+function pct(n){return n==null?"—":Math.round(n*100)+"%";}
+function fdate(s){return s?String(s).slice(0,10):"—";}
+function gradeClass(g){if(!g)return"g-f";if(g[0]==="A")return"g-a";return{"B":"g-b","C":"g-c","D":"g-d","F":"g-f"}[g[0]]||"g-f";}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200);}
+function num(v){return v==null||v===""?null:Number(v);}
+
+async function loadKpis(){
+  try{const s=await getJSON("/api/stats");
+    document.getElementById("kpis").innerHTML=
+      kpi(s.hot_deals,"hot deals ≥"+state.meta.target_net_multiple+"x")+
+      kpi(s.pending_review,"to review")+
+      kpi(money(s.realized_profit),"realized P&L")+
+      kpi(s.buyers,"buyers");
+  }catch(e){}
+}
+function kpi(v,l){return `<div class="kpi"><b>${v}</b><small>${l}</small></div>`;}
+
+function card(l,opts){
+  opts=opts||{};
+  const g=l.deal_grade||"?";
+  const np=l.net_profit_inr;
+  const urgent=(l.days_to_emd!=null&&l.days_to_emd<=3);
+  const checked=state.compare.has(l.id)?"checked":"";
+  return `<div class="card click" data-id="${l.id}">
+    <div class="grade ${gradeClass(g)}">${esc(g)}</div>
+    <h3>${esc(l.title)}</h3>
+    <div class="hero"><b class="${np<0?'neg':'pos'}">${money(np)}</b><span class="mult">net · ${l.net_multiple!=null?l.net_multiple.toFixed(2)+"x":"—"}</span></div>
+    <div class="kv"><span class="k">Buy (reserve)</span><span>${money(l.reserve_price_inr)}</span></div>
+    <div class="kv"><span class="k">Resale (net)</span><span>${money(l.resale_net_inr)}</span></div>
+    <div class="kv"><span class="k">Location</span><span>${esc(l.city||l.location_raw||"—")}</span></div>
+    <div class="badges">
+      <span class="badge">${esc(l.asset_category)}</span>
+      ${urgent?`<span class="badge warn">EMD ${l.days_to_emd}d</span>`:`<span class="badge">EMD ${fdate(l.emd_deadline)}</span>`}
+      ${(l.flags||[]).includes("possible_duplicate")?'<span class="badge dup">dup?</span>':''}
+      ${l.status!=='indexed'&&l.status!=='approved'?`<span class="badge">${esc(l.status)}</span>`:''}
+    </div>
+    <div class="cardfoot" data-stop>
+      <label class="cbox"><input type="checkbox" class="cmp" data-id="${l.id}" ${checked}/> compare</label>
+      <button class="ghost mini" data-watch="${l.id}">Watch</button>
+      <button class="ghost mini" data-sheet="${l.id}">Deal sheet</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- OPPORTUNITIES ---------- */
+function filterBar(){
+  const cats=state.meta.categories.map(c=>`<option>${c}</option>`).join("");
+  const grades=(state.meta.grades||[]).map(c=>`<option>${c}</option>`).join("");
+  const states=state.meta.states.map(c=>`<option>${c}</option>`).join("");
+  const regions=(state.meta.regions||[]).map(r=>`<option value="${r.id}" ${state.filters.region===r.id?"selected":""}>${r.name}</option>`).join("");
+  return `<div class="filters">
+    <label>Region<select id="f-region"><option value="">all</option>${regions}</select></label>
+    <label>Category<select id="f-cat"><option value="">all</option>${cats}</select></label>
+    <label>State<select id="f-state"><option value="">all</option>${states}</select></label>
+    <label>Grade<select id="f-grade"><option value="">all</option>${grades}</select></label>
+    <label>Min net multiple<select id="f-nm"><option value="">any</option><option value="1.5">1.5x</option><option value="2">2x</option><option value="${state.meta.target_net_multiple}">${state.meta.target_net_multiple}x (target)</option></select></label>
+    <label>Sort<select id="f-sort"><option value="net_profit">Net profit</option><option value="net_multiple">Net multiple</option><option value="rank">Relevance blend</option><option value="deadline">Deadline</option><option value="recent">Recent</option></select></label>
+    <label>&nbsp;<button id="f-apply">Apply</button></label>
+  </div>`;
+}
+function readFilters(){const g=id=>{const e=document.getElementById(id);return e?e.value:"";};
+  state.filters={region:g("f-region"),category:g("f-cat"),state:g("f-state"),deal_grade:g("f-grade"),min_net_multiple:g("f-nm"),order_by:g("f-sort")||"net_profit"};}
+function fq(){const f=state.filters,p=new URLSearchParams();Object.keys(f).forEach(k=>{if(f[k])p.set(k,f[k]);});return p.toString();}
+async function loadOpps(){
+  document.getElementById("content").innerHTML=filterBar()+`<div id="grid" class="loading">Loading…</div>`+cmpBar();
+  const a=document.getElementById("f-apply");if(a)a.onclick=()=>{readFilters();renderOpps();};
+  if(!state.filters.order_by)state.filters.order_by="net_profit";
+  await renderOpps();
+}
+async function renderOpps(){
+  try{const d=await getJSON("/api/listings?"+fq()+"&limit=200");
+    const g=document.getElementById("grid");g.className="grid";
+    g.innerHTML=d.listings.length?d.listings.map(l=>card(l)).join(""):`<div class="empty">No opportunities match.</div>`;
+    updateCmpBar();
+  }catch(e){document.getElementById("grid").innerHTML=`<div class="empty">Error: ${esc(e.message)}</div>`;}
+}
+function cmpBar(){return `<div class="cmpbar" id="cmpbar"><span id="cmpn" class="muted"></span><span style="display:flex;gap:8px"><button class="ghost mini" id="cmpclear">Clear</button><button class="mini" id="cmpgo">Compare →</button></span></div>`;}
+function updateCmpBar(){const b=document.getElementById("cmpbar");if(!b)return;const n=state.compare.size;
+  b.style.display=n?"flex":"none";const el=document.getElementById("cmpn");if(el)el.textContent=n+" selected for comparison";
+  const c=document.getElementById("cmpclear"),go=document.getElementById("cmpgo");
+  if(c)c.onclick=()=>{state.compare.clear();renderOpps();};
+  if(go)go.onclick=()=>switchTab("compare");}
+
+/* ---------- SEARCH ---------- */
+async function runSearch(){
+  const q=document.getElementById("q").value.trim();
+  if(!q){state.searchMode=false;switchTab("opps");return;}
+  state.searchMode=true;setActive(null);
+  document.getElementById("content").innerHTML=`<h3 style="font-weight:600;font-size:15px">Search · ${esc(q)}</h3><div id="grid" class="loading">Searching…</div>`+cmpBar();
+  try{const d=await getJSON("/api/search?limit=60&q="+encodeURIComponent(q));
+    const g=document.getElementById("grid");g.className="grid";
+    g.innerHTML=d.results.length?d.results.map(r=>card(r)).join(""):`<div class="empty">No matches.</div>`;updateCmpBar();
+  }catch(e){document.getElementById("grid").innerHTML=`<div class="empty">Error: ${esc(e.message)}</div>`;}
+}
+
+/* ---------- COMPARE MATRIX ---------- */
+async function loadCompare(){
+  const ids=[...state.compare];
+  const c=document.getElementById("content");
+  if(!ids.length){c.innerHTML=`<div class="empty">Select opportunities with the “compare” checkbox, then come back here.</div>`;return;}
+  c.innerHTML=`<div class="loading">Building matrix…</div>`;
+  const d=await postJSON("/api/compare",{ids});
+  const L=d.listings;if(!L.length){c.innerHTML=`<div class="empty">Nothing to compare.</div>`;return;}
+  const rows=[
+    ["Grade",l=>`<span class="badge ${gradeClass(l.deal_grade)}" style="color:inherit">${esc(l.deal_grade||"?")}</span>`,null],
+    ["Net profit",l=>money(l.net_profit_inr),l=>l.net_profit_inr,true],
+    ["Net multiple",l=>l.net_multiple!=null?l.net_multiple.toFixed(2)+"x":"—",l=>l.net_multiple,true],
+    ["Buy (reserve)",l=>money(l.reserve_price_inr),l=>-(l.reserve_price_inr||1e18),false],
+    ["Est. market",l=>money(l.estimated_market_value_inr),l=>l.estimated_market_value_inr,false],
+    ["Landed cost",l=>money(l.landed_cost_inr),null,false],
+    ["Resale (net)",l=>money(l.resale_net_inr),l=>l.resale_net_inr,false],
+    ["Gross margin",l=>pct(l.estimated_margin),l=>l.estimated_margin,false],
+    ["EMD deadline",l=>fdate(l.emd_deadline)+(l.days_to_emd!=null?` (${l.days_to_emd}d)`:""),null,false],
+    ["Location",l=>esc(l.city||l.location_raw||"—"),null,false],
+    ["Seller",l=>esc(l.seller_entity||"—"),null,false],
+  ];
+  let h=`<div style="overflow:auto"><table><thead><tr><th>Metric</th>`+L.map(l=>`<th>${esc((l.title||"").slice(0,34))}</th>`).join("")+`</tr></thead><tbody>`;
+  for(const [label,fn,score,hl] of rows){
+    let best=null;if(score){let bv=-Infinity;L.forEach(l=>{const v=score(l);if(v!=null&&v>bv){bv=v;best=l.id;}});}
+    h+=`<tr><td class="muted">${label}</td>`+L.map(l=>`<td class="${hl&&best===l.id?'best ':''}num">${fn(l)}</td>`).join("")+`</tr>`;
+  }
+  h+=`</tbody></table></div><div style="margin-top:12px;display:flex;gap:8px"><button class="ghost mini" id="cmpclear2">Clear selection</button></div>`;
+  c.innerHTML=h;
+  document.getElementById("cmpclear2").onclick=()=>{state.compare.clear();switchTab("opps");};
+}
+
+/* ---------- DETAIL DRAWER ---------- */
+async function openDetail(id){
+  const dr=document.getElementById("drawer"),bg=document.getElementById("drawerbg");
+  dr.innerHTML=`<div class="dbody loading">Loading…</div>`;bg.style.display="block";dr.classList.add("open");
+  try{const l=await getJSON("/api/listings/"+id);const f=l.flip;const b=l.buyers||{};
+    const docLink=l.documents&&l.documents.length?`<a href="/api/document/${l.documents[0].id}" target="_blank">Open source document ↗</a>`:(l.source_document_url?`<a href="${esc(l.source_document_url)}" target="_blank">Source ↗</a>`:"—");
+    dr.innerHTML=`
+    <div class="dhead">
+      <div><div style="display:flex;gap:9px;align-items:center"><span class="grade ${gradeClass(l.deal_grade)}" style="position:static;width:30px;height:30px;font-size:13px">${esc(l.deal_grade||"?")}</span><b style="font-size:14px">${esc(l.title)}</b></div>
+      <div class="badges" style="margin-top:8px"><span class="badge">${esc(l.asset_category)}</span><span class="badge">${esc(l.condition)}</span><span class="badge">${esc(l.status)}</span></div></div>
+      <button class="ghost mini" id="dclose">✕</button>
+    </div>
+    <div class="dbody">
+      ${f?`<div class="econ">
+        <div class="stat"><small>Net profit</small><b class="${f.net_profit_inr<0?'neg':'pos'}">${money(f.net_profit_inr)}</b></div>
+        <div class="stat"><small>Net multiple</small><b>${f.net_multiple}x</b></div>
+        <div class="stat"><small>Buy (reserve)</small><b>${money(l.reserve_price_inr)}</b></div>
+        <div class="stat"><small>Resale (net)</small><b>${money(f.resale_net_inr)}</b></div>
+      </div>
+      <div class="sec">Cost breakdown → landed ${money(f.landed_cost_inr)}</div>
+      <div class="brk">
+        ${brk("Reserve price",f.breakdown.reserve_price)}
+        ${brk("+ Buyer premium",f.breakdown.buyer_premium)}
+        ${brk("+ Transport",f.breakdown.transport)}
+        ${brk("+ Refurbishment",f.breakdown.refurbishment)}
+        ${brk("+ Storage",f.breakdown.storage)}
+        ${brk("+ EMD financing",f.breakdown.emd_financing)}
+        ${brk("Gross resale",f.gross_resale_inr)}
+        ${brk("– Resale fee",f.breakdown.resale_fee)}
+      </div>`:`<div class="muted">Flip economics need a reserve and an estimated market value.</div>`}
+
+      <div class="sec">Where to resell</div>
+      ${(b.channels||[]).slice(0,6).map(c=>`<div class="chan"><b>${esc(c.name)}</b><p>${esc(c.desc)}</p></div>`).join("")}
+      ${(b.directory_links||[]).length?`<div style="margin:8px 0"><div class="muted" style="margin-bottom:5px">Find buyers now:</div><div class="chips">${b.directory_links.slice(0,6).map(d=>`<a class="chip" href="${esc(d.url)}" target="_blank">${esc(d.directory)}: ${esc(d.term)} ↗</a>`).join("")}</div></div>`:""}
+      ${(b.crm_buyers||[]).length?`<div class="sec">Your buyers (${b.crm_buyers.length})</div><div class="chips">${b.crm_buyers.slice(0,8).map(x=>`<span class="chip">${esc(x.name)}${x.phone?" · "+esc(x.phone):""}${x.city?" · "+esc(x.city):""}</span>`).join("")}</div>`:""}
+
+      <div class="sec">Track this deal</div>
+      <div class="row2">
+        <label style="font-size:10.5px;color:var(--muted)">Stage<br><select id="w-stage">${["watching","bid","won","lost","sold"].map(s=>`<option ${l.watch&&l.watch.stage===s?"selected":""}>${s}</option>`).join("")}</select></label>
+        <label style="font-size:10.5px;color:var(--muted)">Bought ₹<br><input id="w-bought" type="number" style="width:110px" placeholder="price"/></label>
+        <label style="font-size:10.5px;color:var(--muted)">Sold ₹<br><input id="w-sold" type="number" style="width:110px" placeholder="price"/></label>
+        <button class="mini" id="w-save">Save</button>
+      </div>
+
+      <div class="sec">Details</div>
+      <div class="kv"><span class="k">EMD deadline</span><span>${fdate(l.emd_deadline)} ${l.days_to_emd!=null?`(${l.days_to_emd}d)`:""}</span></div>
+      <div class="kv"><span class="k">Auction</span><span>${fdate(l.auction_date)} · ${esc(l.auction_type)}</span></div>
+      <div class="kv"><span class="k">Seller</span><span>${esc(l.seller_entity||"—")}</span></div>
+      <div class="kv"><span class="k">Relevance</span><span>${(l.relevance_score||0).toFixed(2)}</span></div>
+      <div class="bar"><i style="width:${Math.round((l.relevance_score||0)*100)}%"></i></div>
+      <div class="kv" style="margin-top:6px"><span class="k">Extraction confidence</span><span>${(l.extraction_confidence||0).toFixed(2)}</span></div>
+      <div class="bar"><i style="width:${Math.round((l.extraction_confidence||0)*100)}%"></i></div>
+      ${(l.flags||[]).length?`<div class="badges" style="margin-top:10px">${l.flags.map(x=>`<span class="badge warn">${esc(x)}</span>`).join("")}</div>`:""}
+      ${(l.contacts||[]).length?`<div class="sec">Contact (from the notice)</div>${l.contacts.slice(0,4).map(c=>{
+        const who=[c.name,c.designation].filter(Boolean).map(esc).join(" — ");
+        const reach=[c.phone?`<a href="tel:${esc(c.phone.split(" / ")[0])}">${esc(c.phone)}</a>`:"",c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:""].filter(Boolean).join(" · ");
+        return `<div class="kv" style="align-items:flex-start"><span class="k">${who||"—"}</span><span style="text-align:right">${reach||"—"}${c.address?`<br><span class="muted" style="font-size:10px">${esc(c.address)}</span>`:""}</span></div>`;}).join("")}`
+        :(l.contact_info?`<div class="sec">Contact (from the notice)</div><div class="kv"><span class="k">Contact</span><span>${esc(l.contact_info)}</span></div>`:"")}
+      <div class="sec">Source</div><div>${docLink}</div>
+      ${l.documents&&l.documents.length&&l.documents[0].ocr_excerpt?`<div class="ocr" style="margin-top:8px">${esc(l.documents[0].ocr_excerpt)}</div>`:""}
+
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+        <button id="d-sheet">Deal sheet PDF ↗</button>
+        <button class="ghost" data-approve="${l.id}">Approve</button>
+        <button class="ghost" data-reject="${l.id}">Reject</button>
+      </div>
+    </div>`;
+    document.getElementById("dclose").onclick=closeDrawer;
+    document.getElementById("d-sheet").onclick=()=>window.open("/api/listings/"+l.id+"/dealsheet","_blank");
+    document.getElementById("w-save").onclick=async()=>{
+      await postJSON("/api/watchlist",{listing_id:l.id,stage:document.getElementById("w-stage").value,
+        bought_price_inr:num(document.getElementById("w-bought").value),sold_price_inr:num(document.getElementById("w-sold").value)});
+      toast("Saved to watchlist");loadKpis();};
+    dr.querySelector("[data-approve]").onclick=async()=>{await postJSON("/api/listings/"+l.id+"/status",{status:"indexed"});toast("Approved");closeDrawer();refresh();};
+    dr.querySelector("[data-reject]").onclick=async()=>{await postJSON("/api/listings/"+l.id+"/status",{status:"rejected"});toast("Rejected");closeDrawer();refresh();};
+  }catch(e){dr.innerHTML=`<div class="dbody empty">Error: ${esc(e.message)}</div>`;}
+}
+function brk(k,v){return `<div class="kv"><span class="k">${k}</span><span>${money(v)}</span></div>`;}
+function closeDrawer(){document.getElementById("drawer").classList.remove("open");document.getElementById("drawerbg").style.display="none";}
+
+/* ---------- BUYERS ---------- */
+async function loadBuyers(){
+  const c=document.getElementById("content");
+  const cat=state.buyerCat||"it_hardware";
+  c.innerHTML=`<div class="filters"><label>Category<select id="b-cat">${state.meta.categories.map(x=>`<option ${x===cat?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>&nbsp;<button class="ghost" id="b-add">+ Add buyer</button></label>
+    <label>&nbsp;<button class="ghost" id="b-scrape">Scrape a directory</button></label></div>
+    <div id="b-body" class="loading">Loading…</div>`;
+  document.getElementById("b-cat").onchange=e=>{state.buyerCat=e.target.value;loadBuyers();};
+  document.getElementById("b-add").onclick=addBuyerForm;
+  document.getElementById("b-scrape").onclick=scrapeForm;
+  const d=await getJSON("/api/buyers?category="+encodeURIComponent(cat));
+  const chans=(d.channels||[]).map(c=>`<div class="chan"><b>${esc(c.name)}</b> <span class="dim">· ${esc(c.buyer_type)}</span><p>${esc(c.desc)}</p>${c.platform?`<a href="${esc(c.platform)}" target="_blank" style="font-size:11.5px">${esc(c.platform)} ↗</a>`:""}</div>`).join("");
+  const rows=(d.crm||[]).map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.buyer_type)}</td><td>${esc(b.city||"—")}</td><td>${b.phone?esc(b.phone):"—"}</td><td>${b.website?`<a href="${esc(b.website)}" target="_blank">link ↗</a>`:"—"}</td><td>${esc(b.source)}</td><td><button class="ghost mini" data-delbuyer="${b.id}">✕</button></td></tr>`).join("");
+  document.getElementById("b-body").innerHTML=`
+    <div class="sec">Resale channels for ${esc(cat)}</div>${chans||'<div class="muted">No channels.</div>'}
+    <div class="sec">Your buyer CRM (${(d.crm||[]).length})</div>
+    <table><thead><tr><th>Name</th><th>Type</th><th>City</th><th>Phone</th><th>Web</th><th>Source</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="muted">No buyers yet — add one or scrape a directory.</td></tr>'}</tbody></table>`;
+  document.getElementById("b-body").querySelectorAll("[data-delbuyer]").forEach(x=>x.onclick=async()=>{await postJSON("/api/buyers/"+x.dataset.delbuyer+"/delete",{});loadBuyers();loadKpis();});
+}
+function addBuyerForm(){
+  const c=state.buyerCat||"it_hardware";
+  const b=document.getElementById("b-body");
+  b.insertAdjacentHTML("afterbegin",`<div class="chan" id="addform"><b>Add a buyer</b>
+    <div class="row2" style="margin-top:8px">
+      <input id="nb-name" placeholder="Business name"/><input id="nb-phone" placeholder="Phone"/>
+      <input id="nb-city" placeholder="City"/><input id="nb-type" placeholder="Type e.g. refurbisher"/>
+      <button class="mini" id="nb-save">Save</button><button class="ghost mini" id="nb-cancel">Cancel</button>
+    </div></div>`);
+  document.getElementById("nb-cancel").onclick=()=>document.getElementById("addform").remove();
+  document.getElementById("nb-save").onclick=async()=>{
+    const name=document.getElementById("nb-name").value.trim();if(!name){toast("Name required");return;}
+    await postJSON("/api/buyers",{name,phone:document.getElementById("nb-phone").value,city:document.getElementById("nb-city").value,buyer_type:document.getElementById("nb-type").value||"dealer",category:c,source:"manual"});
+    toast("Buyer added");loadBuyers();loadKpis();};
+}
+function scrapeForm(){
+  const c=state.buyerCat||"it_hardware";
+  const b=document.getElementById("b-body");
+  b.insertAdjacentHTML("afterbegin",`<div class="chan" id="scform"><b>Scrape a public directory results page</b>
+    <p>Point at an IndiaMART/JustDial results URL (or a local file). Pulls public business listings into your CRM.</p>
+    <div class="row2" style="margin-top:8px">
+      <input id="sc-url" placeholder="https://… results page URL" style="min-width:260px"/>
+      <input id="sc-src" placeholder="source label e.g. indiamart"/>
+      <button class="mini" id="sc-go">Scrape</button><button class="ghost mini" id="sc-cancel">Cancel</button>
+    </div></div>`);
+  document.getElementById("sc-cancel").onclick=()=>document.getElementById("scform").remove();
+  document.getElementById("sc-go").onclick=async()=>{
+    const url=document.getElementById("sc-url").value.trim();if(!url){toast("URL required");return;}
+    const r=await postJSON("/api/buyers/scrape",{url,source:document.getElementById("sc-src").value||"directory",category:c});
+    toast(r.ok?`Scraped ${r.scraped} buyers`:("Error: "+(r.error||"")));loadBuyers();loadKpis();};
+}
+
+/* ---------- WATCHLIST ---------- */
+async function loadWatch(){
+  const c=document.getElementById("content");c.innerHTML=`<div class="loading">Loading…</div>`;
+  const p=await getJSON("/api/portfolio");
+  const k=`<div class="econ" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">
+    <div class="stat"><small>Invested</small><b>${money(p.invested_total)}</b></div>
+    <div class="stat"><small>Realized P&L</small><b class="${p.realized_profit<0?'neg':'pos'}">${money(p.realized_profit)}</b></div>
+    <div class="stat"><small>Realized ROI</small><b>${p.realized_roi!=null?(p.realized_roi).toFixed(2)+"x":"—"}</b></div>
+    <div class="stat"><small>Unrealized</small><b class="${p.unrealized_profit<0?'neg':'pos'}">${money(p.unrealized_profit)}</b></div>
+    <div class="stat"><small>Pipeline potential</small><b>${money(p.pipeline_potential_profit)}</b></div>
+  </div>`;
+  const rows=(p.items||[]).map(w=>{
+    const pnl=w.pnl;const cls=pnl==null?"":(pnl<0?"neg":"pos");
+    return `<tr><td>${esc((w.title||w.listing_id).slice(0,42))}</td><td><span class="badge">${esc(w.stage)}</span></td>
+      <td class="num">${money(w.bought_price_inr)}</td><td class="num">${money(w.sold_price_inr)}</td>
+      <td class="num ${cls}">${pnl!=null?money(pnl):"—"} <span class="dim">${w.pnl_kind==='unrealized'?'(est)':''}</span></td>
+      <td><button class="ghost mini" data-open="${w.listing_id}">open</button> <button class="ghost mini" data-delwatch="${w.id}">✕</button></td></tr>`;}).join("");
+  c.innerHTML=k+`<table><thead><tr><th>Deal</th><th>Stage</th><th class="num">Bought</th><th class="num">Sold</th><th class="num">P&L</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">Nothing tracked yet — open a deal and hit “Watch”.</td></tr>'}</tbody></table>`;
+  c.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openDetail(x.dataset.open));
+  c.querySelectorAll("[data-delwatch]").forEach(x=>x.onclick=async()=>{await postJSON("/api/watchlist/"+x.dataset.delwatch+"/delete",{});loadWatch();loadKpis();});
+}
+
+/* ---------- CALENDAR ---------- */
+async function loadCalendar(){
+  const c=document.getElementById("content");c.innerHTML=`<div class="loading">Loading…</div>`;
+  const d=await getJSON("/api/calendar");if(!d.events.length){c.innerHTML=`<div class="empty">No dated events.</div>`;return;}
+  const by={};d.events.forEach(e=>{(by[fdate(e.date)]=by[fdate(e.date)]||[]).push(e);});
+  const today=new Date().toISOString().slice(0,10);
+  let h="";Object.keys(by).sort().forEach(day=>{
+    h+=`<div style="margin-bottom:14px"><div class="muted" style="font-weight:600;margin-bottom:6px">${day}${day<today?" · past":""}</div>`;
+    by[day].forEach(e=>{h+=`<div class="chan click" data-id="${e.listing_id}" style="display:flex;gap:10px;align-items:center;cursor:pointer">
+      <span class="badge">${e.type.toUpperCase()}</span><span style="flex:1">${esc(e.title)}</span><span class="badge">${pct(e.margin)}</span></div>`;});
+    h+="</div>";});
+  c.innerHTML=h;c.querySelectorAll("[data-id]").forEach(x=>x.onclick=()=>openDetail(x.dataset.id));
+}
+
+/* ---------- REVIEW ---------- */
+async function loadReview(){
+  const c=document.getElementById("content");c.innerHTML=`<div class="loading">Loading…</div>`;
+  const d=await getJSON("/api/review");
+  if(!d.review.length){c.innerHTML=`<div class="empty">Review queue is empty.</div>`;return;}
+  c.innerHTML=`<div class="grid">`+d.review.map(r=>`<div class="card"><h3>${esc(r.title||r.listing_id)}</h3>
+    <div class="muted" style="font-size:12px;margin-bottom:8px">${esc(r.reason||"")}</div>
+    <div style="display:flex;gap:8px"><button class="ghost mini" data-open="${r.listing_id}">Open</button>
+    <button class="mini" data-appr="${r.id}">Approve</button><button class="ghost mini" data-rej="${r.id}">Reject</button></div></div>`).join("")+`</div>`;
+  c.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openDetail(x.dataset.open));
+  c.querySelectorAll("[data-appr]").forEach(x=>x.onclick=async()=>{await postJSON("/api/review/"+x.dataset.appr,{decision:"approve"});toast("Approved");loadReview();loadKpis();});
+  c.querySelectorAll("[data-rej]").forEach(x=>x.onclick=async()=>{await postJSON("/api/review/"+x.dataset.rej,{decision:"reject"});toast("Rejected");loadReview();loadKpis();});
+}
+
+/* ---------- HEALTH ---------- */
+async function loadHealth(){
+  const c=document.getElementById("content");c.innerHTML=`<div class="loading">Loading…</div>`;
+  const d=await getJSON("/api/sources");
+  const rows=d.sources.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.tier||"—")}</td><td><span class="badge">${esc(s.health_status||"—")}</span></td><td class="num">${s.last_count==null?"—":s.last_count}</td><td>${fdate(s.last_success_at)}</td><td><span class="badge">${esc(s.source_status)}</span></td></tr>`).join("");
+  c.innerHTML=`<table><thead><tr><th>Source</th><th>Tier</th><th>Health</th><th class="num">24h</th><th>Last success</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/* ---------- routing ---------- */
+const TABS={opps:loadOpps,compare:loadCompare,buyers:loadBuyers,watchlist:loadWatch,calendar:loadCalendar,review:loadReview,health:loadHealth};
+function setActive(n){document.querySelectorAll("nav .tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===n));}
+function switchTab(n){state.tab=n;state.searchMode=false;setActive(n);(TABS[n]||loadOpps)();}
+function refresh(){if(state.searchMode)runSearch();else (TABS[state.tab]||loadOpps)();}
+
+/* ---------- delegation ---------- */
+function onContentClick(e){
+  if(e.target.closest("[data-stop]")){
+    const cb=e.target.closest(".cmp");if(cb){const id=cb.dataset.id;if(cb.checked)state.compare.add(id);else state.compare.delete(id);updateCmpBar();}
+    const w=e.target.closest("[data-watch]");if(w){postJSON("/api/watchlist",{listing_id:w.dataset.watch,stage:"watching"}).then(()=>{toast("Added to watchlist");loadKpis();});}
+    const s=e.target.closest("[data-sheet]");if(s){window.open("/api/listings/"+s.dataset.sheet+"/dealsheet","_blank");}
+    return;
+  }
+  const card=e.target.closest(".card.click[data-id]");if(card)openDetail(card.dataset.id);
+}
+function main(){
+  document.querySelectorAll("nav .tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+  document.getElementById("btnSearch").onclick=runSearch;
+  document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")runSearch();});
+  document.getElementById("btnRun").onclick=async()=>{toast("Crawl started…");await postJSON("/api/run",{});setTimeout(()=>{loadKpis();refresh();},3500);};
+  document.getElementById("drawerbg").onclick=closeDrawer;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+  document.getElementById("content").addEventListener("click",onContentClick);
+  getJSON("/api/meta").then(m=>{state.meta=m;state.filters.order_by="net_profit";loadKpis();switchTab("opps");}).catch(()=>{loadKpis();switchTab("opps");});
+}
+main();
+</script>
+</body>
+</html>

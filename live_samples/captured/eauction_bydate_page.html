@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Reconstruction of https://eauction.gov.in/eAuction/app?page=FrontEndEauctionByDate&service=page
+     as observed live on 2026-07-07 (Tapestry 4.1.6 / GePNIC "eAuction India").
+     Page chrome, column set, link shapes and jsessionid URL form is real (id value synthetic);
+     the three data rows are SYNTHETIC (the live table showed "No Auction
+     found" on capture day) and follow the portal's auction-id format.
+     Used by tests to validate the delhi_eauction_nic adapter offline. -->
+<html>
+<head><title>eAuction India</title></head>
+<body>
+<table width="100%" class="layout">
+  <tr><td>
+    <a href="https://eauction.gov.in/eauction">Home</a>
+    <a href="/eAuction/app;jsessionid=0123456789ABCDEF0123456789ABCDEF.eauc1?page=FrontEndEauctionStatus&amp;service=page">Auction Status</a>
+    <a href="/eAuction/app;jsessionid=0123456789ABCDEF0123456789ABCDEF.eauc1?page=FrontEndEauctionAdvancedSearch&amp;service=page">Auction Search</a>
+  </td></tr>
+</table>
+<h5>Auction Closing Today</h5>
+<table id="table" class="list_table" width="100%">
+  <tr class="list_header">
+    <td>S.No</td><td>Auction ID</td><td>Title</td><td>Publish Date</td><td>Closing Date</td><td>View</td>
+  </tr>
+  <tr class="even">
+    <td>1</td>
+    <td>2026_DJB_819403_1</td>
+    <td>Auction of Condemned Vehicles and Machinery, Delhi Jal Board Store, Jhandewalan, New Delhi</td>
+    <td>26-Jun-2026</td>
+    <td>07-Jul-2026 17:00</td>
+    <td><a href="/eAuction/app;jsessionid=0123456789ABCDEF0123456789ABCDEF.eauc1?component=%24DirectLink&amp;page=FrontEndEauctionByDate&amp;service=direct&amp;session=T&amp;sp=819403">View</a></td>
+  </tr>
+  <tr class="odd">
+    <td>2</td>
+    <td>2026_NDMC_820115_1</td>
+    <td>Disposal of Obsolete Computers, Printers and UPS — New Delhi Municipal Council IT Store, New Delhi</td>
+    <td>28-Jun-2026</td>
+    <td>07-Jul-2026 15:00</td>
+    <td><a href="/eAuction/app;jsessionid=0123456789ABCDEF0123456789ABCDEF.eauc1?component=%24DirectLink&amp;page=FrontEndEauctionByDate&amp;service=direct&amp;session=T&amp;sp=820115">View</a></td>
+  </tr>
+  <tr class="even">
+    <td>3</td>
+    <td>2026_PWDMH_821001_2</td>
+    <td>Scrap MS Steel disposal, PWD Store, Nagpur, Maharashtra</td>
+    <td>30-Jun-2026</td>
+    <td>07-Jul-2026 13:00</td>
+    <td><a href="/eAuction/app;jsessionid=0123456789ABCDEF0123456789ABCDEF.eauc1?component=%24DirectLink&amp;page=FrontEndEauctionByDate&amp;service=direct&amp;session=T&amp;sp=821001">View</a></td>
+  </tr>
+</table>
+<table class="layout"><tr><td>
+  Contents maintained and owned by respective Auction Inviting Authorities.
+  eAuction platform is designed, developed and hosted by National Informatics Centre.
+</td></tr></table>
+</body>
+</html>

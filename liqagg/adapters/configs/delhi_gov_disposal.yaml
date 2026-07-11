@@ -1,0 +1,16 @@
+# Delhi NCR government / bank / municipal disposal notices (captured fixtures).
+# Region-tagged: crawled only by region-scoped runs (--region delhi / --city …),
+# so national sweeps stay unchanged. Swap local_dir for a live strategy once a
+# real portal below is tuned.
+source_id: delhi_gov_disposal
+name: "Delhi NCR govt/PSU/bank disposal notices (captured)"
+tier: state_eproc
+source_type: state_eproc
+fetch_strategy: local_dir
+base_url: "https://eauction.gov.in"
+rate_limit_rpm: 30
+captcha_type: none
+region: delhi
+enabled: true
+fetch:
+  local_path: live_samples/delhi

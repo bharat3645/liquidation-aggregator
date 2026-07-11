@@ -1,0 +1,11 @@
+source_id: sample_bank_sarfaesi
+name: "Sample Bank SARFAESI Auctions (demo)"
+tier: bank_sarfaesi
+source_type: bank_sarfaesi
+fetch_strategy: local_dir
+base_url: "file://samples/bank"
+rate_limit_rpm: 60
+captcha_type: none
+enabled: true
+fetch:
+  local_path: samples/bank

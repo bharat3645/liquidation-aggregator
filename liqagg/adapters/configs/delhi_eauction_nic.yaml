@@ -1,0 +1,37 @@
+# NIC eAuction India (eauction.gov.in) — LIVE, tuned against the real portal
+# on 2026-07-07 (Tapestry 4.1.6 / GePNIC platform; robots.txt: empty).
+#
+# What was verified live:
+#   * "Auctions By Closing Date" (FrontEndEauctionByDate) renders server-side
+#     on a plain GET with NO captcha. Default tab = auctions closing TODAY.
+#     Table columns: S.No | Auction ID | Title | Publish Date | Closing Date | View.
+#   * The other data views are CAPTCHA-gated on the LISTING itself and are
+#     therefore not crawled (policy: never bypass): Active Auctions
+#     (FrontEndEauctionLatest), Auctions By Org (FrontEndEauctionByOrganisation
+#     — has "GNCTD OF DELHI" / "Govt. Of NCT of Delhi"), Results of Auction.
+#   * The 7-day/14-day/by-date tabs are session-bound Tapestry form POSTs, so
+#     the static GET fetcher only sees the "closing today" tab. pages: 1 —
+#     Tapestry pagination links are session-bound too. Run this daily (worker)
+#     and you accumulate everything as it crosses its closing day.
+#
+# Rows are guarded by row_text_regex (GePNIC auction-id pattern), so the broad
+# selector union is safe on any of the portal's table layouts; external_id is
+# the auction id itself, keeping dedup stable across sessions.
+source_id: delhi_eauction_nic
+name: "NIC eAuction India — auctions closing today (live)"
+tier: national_eproc
+source_type: national_eproc
+fetch_strategy: static_http
+base_url: "https://eauction.gov.in"
+rate_limit_rpm: 6
+captcha_type: none         # the ByDate view; captcha-gated views are not used
+vendor_platform: nicgep
+region: delhi              # crawled in delhi-scoped runs; non-NCR rows auto-shelved
+enabled: true
+listing_selector: "table#table tr, table.list_table tr, table tr"
+fetch:
+  listing_url: "https://eauction.gov.in/eAuction/app?page=FrontEndEauctionByDate&service=page"
+  pages: 1                       # Tapestry pagination is session-bound POST — see header
+  row_text_regex: '\b20\d{2}_\w+_\d+'    # GePNIC auction id, e.g. 2026_DJB_819403_1
+  external_id_regex: '\b(20\d{2}_\w+_\d+(?:_\d+)?)\b'
+  pdf_regex: '\.(pdf|PDF|zip|rar)(\?|$)'

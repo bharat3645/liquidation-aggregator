@@ -1,0 +1,22 @@
+# TEMPLATE (disabled). Many state portals share ONE backend vendor (Nextenders,
+# Tenderwizard, Antares...). Reverse-engineer the JSON/XHR API once and reuse
+# this adapter across every state on that vendor — the big leverage point.
+source_id: example_vendor_state
+name: "Example State (Vendor: Tenderwizard)"
+tier: state_eproc
+source_type: state_eproc
+fetch_strategy: api
+vendor_platform: tenderwizard
+base_url: "https://state.tenderwizard.com"
+rate_limit_rpm: 30
+captcha_type: none
+enabled: false
+api_endpoint: "https://state.tenderwizard.com/api/v1/tenders?category=disposal"
+fetch:
+  items_path: "data.tenders"       # dotted path to the array in the JSON
+  field_map:
+    external_id: "tenderId"
+    title: "workTitle"
+    text: "description"
+    url: "detailUrl"
+    doc_url: "documentUrl"
