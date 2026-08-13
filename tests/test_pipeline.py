@@ -5,6 +5,8 @@ No third-party test deps — uses stdlib unittest so it runs anywhere.
 import os
 import tempfile
 import unittest
+from datetime import datetime, timezone
+from unittest import mock
 
 os.environ.setdefault("LIQAGG_CONFIG", "/nonexistent")  # use built-in defaults
 
@@ -359,11 +361,31 @@ class TestContacts(unittest.TestCase):
 
 
 class TestDelhiScopedRun(unittest.TestCase):
-    """Integration: a --region delhi sweep over the bundled sources."""
+    """Integration: a --region delhi sweep over the bundled sources.
+
+    The bundled fixtures under live_samples/delhi/ are point-in-time
+    captures with EMD/auction dates written into the document text
+    (e.g. "EMD Submission End Date: 18-07-2026"). Anything that judges
+    a listing "live" does so relative to wall-clock now, so real time
+    marching past those dates would otherwise make this suite flaky
+    depending on which day it happens to run. We freeze `now` for the
+    duration of this test class so the crawl and every assertion see a
+    fixed point in time that falls inside all the fixtures' windows.
+    """
+
+    _FROZEN_NOW = datetime(2026, 7, 10, tzinfo=timezone.utc)
+
+    class _FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            frozen = TestDelhiScopedRun._FROZEN_NOW
+            return frozen if tz else frozen.replace(tzinfo=None)
 
     @classmethod
     def setUpClass(cls):
         import pathlib
+        cls._time_patcher = mock.patch("liqagg.util.datetime", cls._FrozenDateTime)
+        cls._time_patcher.start()
         cls.tmpdir = tempfile.mkdtemp()
         cfg_path = pathlib.Path(cls.tmpdir) / "test.yaml"
         cfg_path.write_text(
@@ -387,12 +409,18 @@ class TestDelhiScopedRun(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        cls._time_patcher.stop()
         os.environ["LIQAGG_CONFIG"] = cls._old_cfg or "/nonexistent"
         from liqagg.config import reload_config
         reload_config()
 
     def _by_city(self):
-        return {l.city: l for l in self.repo.list_listings(limit=200)}
+        # repo.list_listings() defaults to best-ranked-first (order_by="rank"
+        # DESC); keep the first (best) listing per city rather than the last.
+        by_city = {}
+        for l in self.repo.list_listings(limit=200):
+            by_city.setdefault(l.city, l)
+        return by_city
 
     def test_delhi_sources_and_national_sources_crawled(self):
         crawled = {s["source_id"] for s in self.summary["sources"]}
